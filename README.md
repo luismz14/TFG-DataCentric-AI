@@ -15,6 +15,8 @@ The four target histology classes are:
 
 ## Key Results
 
+> Historical experimental results. Validation gains do not imply improved external clinical performance; the complete aggregate results and interpretation caveats are linked below.
+
 - **EfficientNet-B0** achieved its best validation Macro-F1 with confidence-based ingestion: **0.5864** versus **0.5371** for the baseline, an approximately **+9.18% relative improvement**.
 - **ViT-Small** achieved validation Macro-F1 with final deduplication: **0.6233** versus **0.5949** for the baseline, an approximately **+4.77% relative improvement**.
 - These validation improvements did **not consistently transfer to the external multicenter test set**, highlighting domain shift between the training and external evaluation domains.
@@ -34,6 +36,26 @@ Instead of repeatedly changing the classifier architecture, the main interventio
 This allows the contribution of the data-centric stages to be evaluated independently from major architectural changes.
 
 ## Pipeline
+
+```mermaid
+flowchart TD
+    A["Clinical images"] --> B["Normalize and crop"]
+    B --> C["Grouped train / validation split"]
+    C --> D["Image-only training baseline"]
+    V["Colonoscopy videos"] --> E["YOLO detection + ByteTrack"]
+    D --> F["Expanded training datasets"]
+    E --> F
+    F --> G["Confidence filtering and temporal deduplication"]
+    D --> H["EfficientNet-B0 / ViT-Small experiments"]
+    F --> H
+    G --> H
+    C --> I["Fixed validation set"]
+    H --> J["Macro-F1 evaluation across four seeds"]
+    I --> J
+    K["Independent multicenter test set"] --> J
+```
+
+The diagram is a schematic of the experimental workflow, not a clinical illustration. Dataset variants are compared using the same classifier families and fixed validation split.
 
 ### Phase 0: Normalization and Grouped Splitting
 
@@ -150,7 +172,7 @@ The following values are the final thesis results, reported as **mean Macro-F1 �
 | Confidence-based ingestion | 0.5864 ± 0.0100           | 0.4895 ± 0.0055              | 0.6179 ± 0.0032     | 0.4476 ± 0.0154        |
 | Final deduplication        | 0.5830 ± 0.0048           | 0.4917 ± 0.0098              | 0.6233 ± 0.0186     | 0.4653 ± 0.0184        |
 
-The table presents selected historical configurations. The [aggregate results summary](docs/results-summary.csv) preserves all six configurations in the archived summary, including the Phase 2 `train` branch. See [reproducibility and provenance notes](docs/reproducibility.md) for configuration mapping and an outstanding interpretation review.
+The table presents selected historical configurations, not an exhaustive ranking. The additional ViT-Small `train` configuration in the full aggregate summary reached 0.6298 validation Macro-F1 and 0.4238 external-test Macro-F1; see the provenance notes for the outstanding interpretation review. The [aggregate results summary](docs/results-summary.csv) preserves all six configurations in the archived summary, including the Phase 2 `train` branch. See [reproducibility and provenance notes](docs/reproducibility.md) for configuration mapping and an outstanding interpretation review.
 
 ### Interpretation
 
